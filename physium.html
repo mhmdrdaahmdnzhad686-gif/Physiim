@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فیزیوم — شبیه‌ساز فاصله ترمزگیری</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt-900:#121317;
+    --asphalt-850:#191b20;
+    --asphalt-700:#22252c;
+    --asphalt-600:#2c2f38;
+    --hairline:#383c46;
+    --line-yellow:#f5c518;
+    --line-yellow-dim:#8a7118;
+    --danger-red:#e8493c;
+    --safe-green:#46c07a;
+    --fog-white:#eceef2;
+    --muted:#8b93a3;
+    --font-display:'Vazirmatn',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, #23272f 0%, var(--asphalt-900) 55%),
+      var(--asphalt-900);
+    color:var(--fog-white);
+    font-family:var(--font-display);
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  /* ---------- Header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{width:44px;height:44px;flex:none;}
+  .brand-text .eyebrow{
+    font-size:11.5px;letter-spacing:.14em;color:var(--muted);
+    font-weight:600;margin-bottom:2px;
+  }
+  .brand-text h1{
+    margin:0;font-size:26px;font-weight:900;color:var(--fog-white);
+    display:flex;align-items:baseline;gap:8px;
+  }
+  .brand-text h1 span.en{
+    font-family:var(--font-mono);font-size:13px;font-weight:500;
+    color:var(--line-yellow);letter-spacing:.08em;
+  }
+  header .tagline{font-size:13px;color:var(--muted);max-width:230px;text-align:left;line-height:1.6;}
+
+  /* ---------- Scene ---------- */
+  .scene-card{
+    background:var(--asphalt-850);
+    border:1px solid var(--hairline);
+    border-radius:18px;
+    padding:0;
+    overflow:hidden;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,.7);
+  }
+  .scene-topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 18px;border-bottom:1px solid var(--hairline);
+  }
+  .status-pill{
+    font-family:var(--font-mono);font-size:12px;font-weight:500;
+    padding:5px 12px;border-radius:100px;background:var(--asphalt-700);
+    color:var(--muted);letter-spacing:.02em;
+  }
+  .status-pill.safe{color:var(--safe-green);background:rgba(70,192,122,.12);}
+  .status-pill.danger{color:var(--danger-red);background:rgba(232,73,60,.14);}
+  .readouts{display:flex;gap:18px;font-family:var(--font-mono);}
+  .readout{text-align:left;}
+  .readout .num{font-size:16px;font-weight:700;color:var(--fog-white);}
+  .readout .lbl{font-size:9.5px;color:var(--muted);letter-spacing:.06em;}
+
+  svg#scene{display:block;width:100%;height:auto;background:transparent;}
+
+  .scene-bottombar{
+    padding:14px 18px 16px;border-top:1px solid var(--hairline);
+    font-size:13px;line-height:1.7;
+  }
+  .result-line{display:flex;gap:10px;align-items:flex-start;}
+  .result-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:var(--muted);}
+  .result-dot.safe{background:var(--safe-green);box-shadow:0 0 0 4px rgba(70,192,122,.16);}
+  .result-dot.danger{background:var(--danger-red);box-shadow:0 0 0 4px rgba(232,73,60,.16);}
+
+  /* ---------- Controls ---------- */
+  .panel{
+    margin-top:20px;background:var(--asphalt-850);border:1px solid var(--hairline);
+    border-radius:18px;padding:22px 22px 20px;
+  }
+  .panel h2{margin:0 0 16px;font-size:14px;letter-spacing:.06em;color:var(--muted);font-weight:700;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;}
+  @media(max-width:640px){.grid{grid-template-columns:1fr;}}
+
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:7px;font-weight:500;}
+  .field .num-row{display:flex;gap:8px;}
+  .field input[type=number]{
+    flex:1;min-width:0;background:var(--asphalt-700);border:1px solid var(--hairline);
+    color:var(--fog-white);font-family:var(--font-mono);font-size:16px;font-weight:700;
+    padding:11px 12px;border-radius:10px;outline:none;transition:border-color .15s;
+  }
+  .field input[type=number]:focus{border-color:var(--line-yellow);}
+  .field .unit-suffix{
+    display:flex;align-items:center;padding:0 12px;background:var(--asphalt-700);
+    border:1px solid var(--hairline);border-radius:10px;color:var(--muted);
+    font-family:var(--font-mono);font-size:12.5px;white-space:nowrap;
+  }
+
+  .seg{display:flex;background:var(--asphalt-700);border:1px solid var(--hairline);border-radius:10px;padding:3px;gap:3px;}
+  .seg button{
+    flex:1;background:transparent;border:none;color:var(--muted);font-family:var(--font-display);
+    font-size:12.5px;font-weight:600;padding:8px 6px;border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .seg button.active{background:var(--line-yellow);color:#1a1305;}
+
+  .vehicle-toggle{display:flex;gap:10px;margin-bottom:18px;}
+  .vehicle-btn{
+    flex:1;display:flex;align-items:center;gap:10px;justify-content:center;
+    background:var(--asphalt-700);border:1px solid var(--hairline);border-radius:12px;
+    padding:12px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13.5px;transition:.15s;
+  }
+  .vehicle-btn svg{width:30px;height:18px;flex:none;}
+  .vehicle-btn.active{border-color:var(--line-yellow);color:var(--fog-white);background:rgba(245,197,24,.08);}
+
+  .run-btn{
+    width:100%;margin-top:18px;background:var(--line-yellow);border:none;border-radius:12px;
+    color:#1a1305;font-family:var(--font-display);font-weight:800;font-size:15px;
+    padding:14px;cursor:pointer;letter-spacing:.01em;transition:transform .1s, filter .15s;
+  }
+  .run-btn:hover{filter:brightness(1.06);}
+  .run-btn:active{transform:scale(.985);}
+  .error-msg{color:var(--danger-red);font-size:12.5px;margin-top:10px;display:none;}
+
+  /* ---------- Analysis ---------- */
+  .analysis{
+    margin-top:20px;background:var(--asphalt-850);border:1px solid var(--hairline);
+    border-radius:18px;padding:22px 22px 24px;
+  }
+  .analysis h2{margin:0 0 4px;font-size:16px;font-weight:800;}
+  .analysis .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px;}
+
+  .block{margin-bottom:16px;}
+  .block-title{
+    font-size:11.5px;font-weight:700;color:var(--line-yellow);letter-spacing:.08em;
+    margin-bottom:8px;display:flex;align-items:center;gap:8px;
+  }
+  .block-title::after{content:"";flex:1;height:1px;background:var(--hairline);}
+  .given-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  @media(max-width:560px){.given-grid{grid-template-columns:1fr;}}
+  .given-item{
+    background:var(--asphalt-700);border:1px solid var(--hairline);border-radius:10px;
+    padding:10px 12px;
+  }
+  .given-item .sym{font-family:var(--font-mono);font-size:13px;color:var(--muted);}
+  .given-item .val{font-family:var(--font-mono);font-size:16px;font-weight:700;margin-top:2px;}
+
+  .step{
+    background:var(--asphalt-700);border:1px solid var(--hairline);border-radius:12px;
+    padding:13px 15px;margin-bottom:10px;
+  }
+  .step .step-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .step-num{
+    width:20px;height:20px;border-radius:50%;background:var(--asphalt-600);
+    color:var(--muted);font-family:var(--font-mono);font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .step-title{font-size:13px;font-weight:700;}
+  .formula{
+    font-family:var(--font-mono);font-size:14.5px;background:var(--asphalt-850);
+    border:1px solid var(--hairline);border-radius:8px;padding:9px 12px;margin:6px 0;
+    direction:ltr;text-align:left;color:#dfe3ea;overflow-x:auto;
+  }
+  .formula .op{color:var(--muted);}
+  .formula .res{color:var(--line-yellow);font-weight:700;}
+  .step-note{font-size:12px;color:var(--muted);line-height:1.6;}
+
+  .conclusion{
+    border-radius:12px;padding:15px 16px;margin-top:6px;border:1px solid var(--hairline);
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .conclusion.safe{background:rgba(70,192,122,.08);border-color:rgba(70,192,122,.3);}
+  .conclusion.danger{background:rgba(232,73,60,.09);border-color:rgba(232,73,60,.32);}
+  .conclusion .icon{flex:none;width:22px;height:22px;margin-top:1px;}
+  .conclusion .txt{font-size:13.5px;line-height:1.75;}
+  .conclusion .txt b{font-weight:800;}
+
+  footer{text-align:center;margin-top:26px;font-size:11.5px;color:var(--muted);}
+  footer b{color:var(--line-yellow);font-weight:700;}
+
+  .hidden{display:none !important;}
+
+  @keyframes hazard{0%,100%{opacity:1;}50%{opacity:.25;}}
+  .hazard{animation:hazard .6s ease-in-out infinite;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-3px);}
+    40%{transform:translateX(3px);}
+    60%{transform:translateX(-2px);}
+    80%{transform:translateX(2px);}
+  }
+  .shake{animation:shake .4s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" fill="none">
+        <rect width="44" height="44" rx="12" fill="#1c1f26"/>
+        <path d="M8 30 L18 30" stroke="#3a3d46" stroke-width="3" stroke-linecap="round"/>
+        <path d="M20 30 C24 30 24 26 28 26 C31 26 31 30 34 30" stroke="#f5c518" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="34" cy="30" r="2.4" fill="#e8493c"/>
+      </svg>
+      <div class="brand-text">
+        <div class="eyebrow">شبیه‌ساز فیزیک دوازدهم</div>
+        <h1>فیزیوم <span class="en">PHYSIUM</span></h1>
+      </div>
+    </div>
+    <div class="tagline">سرعت اولیه و شتاب ترمز را وارد کن؛ ببین خودرو قبل از مانع می‌ایستد یا نه.</div>
+  </header>
+
+  <!-- ================= SCENE ================= -->
+  <div class="scene-card">
+    <div class="scene-topbar">
+      <div class="status-pill" id="statusPill">آماده برای اجرا</div>
+      <div class="readouts">
+        <div class="readout"><div class="num" id="rSpeed">—</div><div class="lbl">سرعت لحظه‌ای (m/s)</div></div>
+        <div class="readout"><div class="num" id="rDist">—</div><div class="lbl">فاصله طی‌شده (m)</div></div>
+      </div>
+    </div>
+    <svg id="scene" viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1b1e26"/>
+          <stop offset="100%" stop-color="#262a33"/>
+        </linearGradient>
+        <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2b2e36"/>
+          <stop offset="100%" stop-color="#17191e"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="1000" height="192" fill="url(#skyGrad)"/>
+      <circle cx="910" cy="46" r="20" fill="#e9ecf2" opacity="0.9"/>
+      <g id="stars"></g>
+      <rect x="0" y="192" width="1000" height="108" fill="url(#roadGrad)"/>
+      <line x1="0" y1="192" x2="1000" y2="192" stroke="#3a3e48" stroke-width="2"/>
+      <line id="centerLine" x1="0" y1="246" x2="1000" y2="246" stroke="#5b5f6a" stroke-width="3" stroke-dasharray="26 22"/>
+
+      <!-- skid marks drawn under vehicle -->
+      <line id="skidMark" x1="90" y1="256" x2="90" y2="256" stroke="#0d0e10" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
+
+      <g id="obstacleGroup"></g>
+      <g id="vehicleGroup"></g>
+
+      <!-- distance measurement -->
+      <g id="dimGroup" font-family="JetBrains Mono, monospace"></g>
+
+      <g id="crashFlash" opacity="0"></g>
+    </svg>
+    <div class="scene-bottombar">
+      <div class="result-line">
+        <div class="result-dot" id="resultDot"></div>
+        <div id="resultText">مقادیر را تنظیم کن و «اجرای شبیه‌سازی» را بزن تا حرکت ترمزگیری نمایش داده شود.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTROLS ================= -->
+  <div class="panel">
+    <h2>پارامترهای ورودی</h2>
+
+    <div class="vehicle-toggle">
+      <div class="vehicle-btn active" id="btnCar" onclick="setVehicle('car')">
+        <svg viewBox="0 0 60 24"><g fill="#f5c518"><rect x="6" y="10" width="48" height="9" rx="3"/><path d="M14 10 C17 3 24 3 34 3 C40 3 43 6 45 10 Z"/></g><circle cx="16" cy="20" r="4" fill="#111"/><circle cx="44" cy="20" r="4" fill="#111"/></svg>
+        خودرو سواری
+      </div>
+      <div class="vehicle-btn" id="btnTruck" onclick="setVehicle('truck')">
+        <svg viewBox="0 0 60 24"><g fill="#f5c518"><rect x="4" y="6" width="34" height="13" rx="1.5"/><path d="M38 9 h10 l6 5 v5 h-16 Z"/></g><circle cx="12" cy="20" r="4" fill="#111"/><circle cx="30" cy="20" r="4" fill="#111"/><circle cx="49" cy="20" r="4" fill="#111"/></svg>
+        تریلی
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label>سرعت اولیه (v₀)</label>
+        <div class="num-row">
+          <input type="number" id="v0" value="90" step="1" min="0">
+        </div>
+        <div class="seg" style="margin-top:8px;">
+          <button id="unitKmh" class="active" onclick="setUnit('kmh')">کیلومتر بر ساعت</button>
+          <button id="unitMs" onclick="setUnit('ms')">متر بر ثانیه</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>شتاب ترمز (a) — متر بر مجذور ثانیه</label>
+        <div class="num-row">
+          <input type="number" id="accel" value="6" step="0.1" min="0.1">
+          <div class="unit-suffix">m/s²</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>فاصله تا مانع (d)</label>
+        <div class="num-row">
+          <input type="number" id="dist" value="45" step="1" min="1">
+          <div class="unit-suffix">متر</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="run-btn" onclick="runSimulation()">اجرای شبیه‌سازی</button>
+      </div>
+    </div>
+    <div class="error-msg" id="errMsg">مقادیر باید عددی و بزرگ‌تر از صفر باشند.</div>
+  </div>
+
+  <!-- ================= ANALYSIS ================= -->
+  <div class="analysis" id="analysis">
+    <h2>تحلیل فیزیکی حرکت</h2>
+    <div class="sub">بر اساس معادلات حرکت با شتاب ثابت — فیزیک دوازدهم، فصل حرکت‌شناسی</div>
+
+    <div class="block">
+      <div class="block-title">داده‌ها</div>
+      <div class="given-grid">
+        <div class="given-item"><div class="sym">v₀ (سرعت اولیه)</div><div class="val" id="gV0">—</div></div>
+        <div class="given-item"><div class="sym">a (شتاب ترمز)</div><div class="val" id="gA">—</div></div>
+        <div class="given-item"><div class="sym">d (فاصله تا مانع)</div><div class="val" id="gD">—</div></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">مطلوب</div>
+      <div class="step-note" style="font-size:13px;color:var(--fog-white);">آیا وسیله نقلیه پیش از رسیدن به مانع کاملاً متوقف می‌شود؟ و در چه فاصله یا با چه سرعتی؟</div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">حل</div>
+
+      <div class="step">
+        <div class="step-head"><div class="step-num">۱</div><div class="step-title">محاسبهٔ فاصلهٔ توقف با رابطهٔ v² = v₀² − 2·a·d</div></div>
+        <div class="formula" id="fStep1">—</div>
+        <div class="step-note">با قرار دادن v = 0 (توقف کامل)، فاصلهٔ لازم برای توقف به‌دست می‌آید: <b style="color:#dfe3ea">d_stop = v₀² / (2a)</b></div>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><div class="step-num">۲</div><div class="step-title">محاسبهٔ زمان توقف با رابطهٔ v = v₀ − a·t</div></div>
+        <div class="formula" id="fStep2">—</div>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><div class="step-num">۳</div><div class="step-title">مقایسهٔ d_stop با d</div></div>
+        <div class="formula" id="fStep3">—</div>
+        <div class="step-note" id="fStep3Note">—</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">نتیجه‌گیری</div>
+      <div class="conclusion" id="conclusionBox">
+        <div class="txt" id="conclusionText">پس از اجرای شبیه‌سازی، نتیجه در اینجا نمایش داده می‌شود.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>ساخته‌شده با <b>فیزیوم</b> — شبیه‌ساز آموزشی حرکت‌شناسی، ویژهٔ درک شهودی فاصلهٔ ترمزگیری</footer>
+</div>
+
+<script>
+/* ---------------- state ---------------- */
+let unit = 'kmh';
+let vehicle = 'car';
+let rafId = null;
+
+const LEFT_X = 92;     // px, vehicle start front-x
+const RIGHT_MAX = 940; // px, right margin
+const BASE_Y = 250;    // px, wheel baseline
+
+/* ---------------- vehicle art ---------------- */
+function vehicleSVG(kind){
+  if(kind === 'truck'){
+    return `
+      <g id="brakeLight"></g>
+      <g stroke="#0d0e10" stroke-width="1">
+        <rect x="-138" y="-46" width="98" height="42" rx="3" fill="#e2e5ea"/>
+        <rect x="-36" y="-58" width="30" height="54" rx="2" fill="#f5c518"/>
+        <rect x="-9" y="-44" width="9" height="14" fill="#8fd1ff" opacity="0.85"/>
+        <rect x="-140" y="-6" width="4" height="6" fill="#e8493c" id="brakeLightRect"/>
+      </g>
+      <circle cx="-118" cy="0" r="13" fill="#111"/><circle cx="-118" cy="0" r="5" fill="#555"/>
+      <circle cx="-88" cy="0" r="13" fill="#111"/><circle cx="-88" cy="0" r="5" fill="#555"/>
+      <circle cx="-18" cy="0" r="13" fill="#111"/><circle cx="-18" cy="0" r="5" fill="#555"/>
+    `;
+  }
+  return `
+    <g stroke="#0d0e10" stroke-width="1">
+      <path d="M -68 -8 L -60 -30 C -56 -38 -40 -40 -26 -40 L -10 -40 C 0 -40 6 -34 8 -26 L 10 -8 Z" fill="#f5c518"/>
+      <path d="M -52 -30 L -45 -12 L -18 -12 L -22 -30 Z" fill="#8fd1ff" opacity="0.85"/>
+      <rect x="-70" y="-10" width="82" height="10" rx="4" fill="#f5c518"/>
+      <rect x="-70" y="-4" width="4" height="4" fill="#e8493c" id="brakeLightRect"/>
+    </g>
+    <circle cx="-52" cy="0" r="10" fill="#111"/><circle cx="-52" cy="0" r="4" fill="#555"/>
+    <circle cx="-8" cy="0" r="10" fill="#111"/><circle cx="-8" cy="0" r="4" fill="#555"/>
+  `;
+}
+
+function obstacleSVG(){
+  return `
+    <g stroke="#0d0e10" stroke-width="1">
+      <rect x="-4" y="-38" width="8" height="38" fill="#4a4d55"/>
+      <path d="M0 -60 L14 -38 L-14 -38 Z" fill="#f5c518"/>
+      <path d="M0 -60 L14 -38 L-14 -38 Z" fill="none" stroke="#e8493c" stroke-width="2"/>
+      <text x="0" y="-42" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1305">!</text>
+      <rect x="-22" y="0" width="44" height="14" rx="2" fill="#e8493c"/>
+      <rect x="-22" y="0" width="44" height="14" rx="2" fill="url(#stripes)" opacity="0.9"/>
+    </g>
+  `;
+}
+
+/* stripe pattern for barrier */
+function ensureStripePattern(){
+  const svg = document.getElementById('scene');
+  if(document.getElementById('stripes')) return;
+  const defs = svg.querySelector('defs');
+  const pat = document.createElementNS('http://www.w3.org/2000/svg','pattern');
+  pat.setAttribute('id','stripes');
+  pat.setAttribute('width','10'); pat.setAttribute('height','10');
+  pat.setAttribute('patternTransform','rotate(45)');
+  pat.setAttribute('patternUnits','userSpaceOnUse');
+  pat.innerHTML = `<rect width="5" height="10" fill="#f2f2f2"/>`;
+  defs.appendChild(pat);
+}
+
+function drawStars(){
+  const g = document.getElementById('stars');
+  let out = '';
+  const pts = [[60,30],[140,60],[210,25],[300,50],[420,20],[520,45],[650,28],[760,55],[830,20]];
+  pts.forEach(([x,y])=>{ out += `<circle cx="${x}" cy="${y}" r="1.4" fill="#c9cedb" opacity="0.55"/>`; });
+  g.innerHTML = out;
+}
+
+/* ---------------- UI wiring ---------------- */
+function setUnit(u){
+  unit = u;
+  document.getElementById('unitKmh').classList.toggle('active', u==='kmh');
+  document.getElementById('unitMs').classList.toggle('active', u==='ms');
+}
+function setVehicle(v){
+  vehicle = v;
+  document.getElementById('btnCar').classList.toggle('active', v==='car');
+  document.getElementById('btnTruck').classList.toggle('active', v==='truck');
+  placeVehicle(LEFT_X, false);
+}
+
+function placeVehicle(x, braking){
+  const g = document.getElementById('vehicleGroup');
+  g.setAttribute('transform', `translate(${x}, ${BASE_Y})`);
+  g.innerHTML = vehicleSVG(vehicle);
+}
+
+function placeObstacle(x){
+  const g = document.getElementById('obstacleGroup');
+  ensureStripePattern();
+  g.setAttribute('transform', `translate(${x}, ${BASE_Y})`);
+  g.innerHTML = obstacleSVG();
+}
+
+/* ---------------- physics ---------------- */
+function fmt(n, d=2){
+  if(!isFinite(n)) return '—';
+  return n.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+
+function readInputs(){
+  const v0raw = parseFloat(document.getElementById('v0').value);
+  const a = parseFloat(document.getElementById('accel').value);
+  const d = parseFloat(document.getElementById('dist').value);
+  return {v0raw, a, d};
+}
+
+function computePhysics(v0raw, a, d){
+  const v0 = unit === 'kmh' ? v0raw/3.6 : v0raw;
+  const dStop = (v0*v0)/(2*a);
+  const tStop = v0/a;
+  let safe, tRelevant, vImpact=null, tImpact=null, margin=null;
+  if(dStop <= d){
+    safe = true;
+    tRelevant = tStop;
+    margin = d - dStop;
+  } else {
+    safe = false;
+    const underRoot = v0*v0 - 2*a*d;
+    vImpact = Math.sqrt(Math.max(underRoot,0));
+    tImpact = (v0 - vImpact)/a;
+    tRelevant = tImpact;
+  }
+  return {v0, a, d, dStop, tStop, safe, vImpact, tImpact, margin, tRelevant};
+}
+
+function positionAt(t, v0, a){
+  // clamp at v=0
+  const tCap = Math.min(t, v0/a);
+  return v0*tCap - 0.5*a*tCap*tCap;
+}
+function speedAt(t, v0, a){
+  return Math.max(v0 - a*t, 0);
+}
+
+/* ---------------- scene scaling ---------------- */
+function sceneScale(d, dStop){
+  const totalMeters = Math.max(d, dStop, 10) * 1.18;
+  const pxPerMeter = (RIGHT_MAX - LEFT_X) / totalMeters;
+  return {totalMeters, pxPerMeter};
+}
+
+/* ---------------- run ---------------- */
+function runSimulation(){
+  const {v0raw, a, d} = readInputs();
+  const errEl = document.getElementById('errMsg');
+  if(!(v0raw>0) || !(a>0) || !(d>0)){
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const p = computePhysics(v0raw, a, d);
+  const {pxPerMeter} = sceneScale(d, p.dStop);
+  const obstacleX = LEFT_X + d*pxPerMeter;
+  placeObstacle(obstacleX);
+  placeVehicle(LEFT_X, true);
+  document.getElementById('dimGroup').innerHTML = '';
+  document.getElementById('crashFlash').setAttribute('opacity','0');
+
+  document.getElementById('statusPill').textContent = 'در حال شبیه‌سازی…';
+  document.getElementById('statusPill').className = 'status-pill';
+  document.getElementById('resultText').textContent = 'حرکت ترمزگیری در حال پخش است…';
+  document.getElementById('resultDot').className = 'result-dot';
+
+  updateAnalysis(p);
+  animate(p, pxPerMeter, obstacleX);
+}
+
+function animate(p, pxPerMeter, obstacleX){
+  if(rafId) cancelAnimationFrame(rafId);
+  const start = performance.now();
+  const duration = Math.min(Math.max(p.tRelevant*450, 1300), 4200);
+  const skid = document.getElementById('skidMark');
+  skid.setAttribute('x1', LEFT_X); skid.setAttribute('x2', LEFT_X);
+
+  function frame(now){
+    const elapsed = now - start;
+    const prog = Math.min(elapsed/duration, 1);
+    const realT = prog * p.tRelevant;
+    const pos = positionAt(realT, p.v0, p.a);
+    const spd = speedAt(realT, p.v0, p.a);
+    const x = LEFT_X + pos*pxPerMeter;
+
+    placeVehicle(x, true);
+    skid.setAttribute('x1', LEFT_X);
+    skid.setAttribute('x2', Math.max(x - 30, LEFT_X));
+
+    document.getElementById('rSpeed').textContent = fmt(spd,1);
+    document.getElementById('rDist').textContent = fmt(pos,1);
+
+    if(prog < 1){
+      rafId = requestAnimationFrame(frame);
+    } else {
+      finishAnimation(p, pxPerMeter, obstacleX, x);
+    }
+  }
+  rafId = requestAnimationFrame(frame);
+}
+
+function finishAnimation(p, pxPerMeter, obstacleX, finalX){
+  const pill = document.getElementById('statusPill');
+  const resultText = document.getElementById('resultText');
+  const resultDot = document.getElementById('resultDot');
+  const sceneCard = document.querySelector('.scene-card');
+  const vg = document.getElementById('vehicleGroup');
+
+  drawDimension(p, pxPerMeter, obstacleX, finalX);
+
+  if(p.safe){
+    pill.textContent = 'توقف ایمن';
+    pill.className = 'status-pill safe';
+    resultDot.className = 'result-dot safe';
+    resultText.innerHTML = `خودرو در فاصلهٔ <b>${fmt(p.dStop,2)} متر</b> متوقف شد؛ <b>${fmt(p.margin,2)} متر</b> پیش از مانع باقی ماند.`;
+    // hazard blink
+    const rect = document.getElementById('brakeLightRect');
+    if(rect) rect.classList.add('hazard');
+  } else {
+    pill.textContent = 'برخورد با مانع';
+    pill.className = 'status-pill danger';
+    resultDot.className = 'result-dot danger';
+    resultText.innerHTML = `خودرو نتوانست به‌موقع بایستد و با سرعت <b>${fmt(p.vImpact,2)} m/s</b> به مانع برخورد کرد.`;
+    sceneCard.classList.remove('shake'); void sceneCard.offsetWidth; sceneCard.classList.add('shake');
+    const flash = document.getElementById('crashFlash');
+    flash.innerHTML = `<circle cx="${obstacleX}" cy="${BASE_Y-20}" r="46" fill="#e8493c"/>`;
+    flash.setAttribute('opacity','0.55');
+    setTimeout(()=>{ flash.setAttribute('opacity','0'); }, 260);
+  }
+}
+
+function drawDimension(p, pxPerMeter, obstacleX, finalX){
+  const g = document.getElementById('dimGroup');
+  const y = 278;
+  let html = '';
+  if(p.safe){
+    const gapStartX = finalX;
+    html += `<line x1="${gapStartX}" y1="${y}" x2="${obstacleX}" y2="${y}" stroke="#46c07a" stroke-width="2"/>`;
+    html += `<line x1="${gapStartX}" y1="${y-5}" x2="${gapStartX}" y2="${y+5}" stroke="#46c07a" stroke-width="2"/>`;
+    html += `<line x1="${obstacleX}" y1="${y-5}" x2="${obstacleX}" y2="${y+5}" stroke="#46c07a" stroke-width="2"/>`;
+    html += `<text x="${(gapStartX+obstacleX)/2}" y="${y-8}" text-anchor="middle" font-size="12" fill="#46c07a">${fmt(p.margin,1)} m</text>`;
+  } else {
+    html += `<text x="${obstacleX}" y="${y-8}" text-anchor="middle" font-size="12" fill="#e8493c">برخورد در ${fmt(p.d,1)} m</text>`;
+  }
+  g.innerHTML = html;
+}
+
+/* ---------------- analysis text ---------------- */
+function updateAnalysis(p){
+  document.getElementById('gV0').textContent = fmt(p.v0,2) + ' m/s';
+  document.getElementById('gA').textContent = fmt(p.a,2) + ' m/s²';
+  document.getElementById('gD').textContent = fmt(p.d,2) + ' m';
+
+  document.getElementById('fStep1').innerHTML =
+    `d_stop <span class="op">=</span> v₀² / (2·a) <span class="op">=</span> ${fmt(p.v0,2)}² / (2 × ${fmt(p.a,2)}) <span class="op">=</span> <span class="res">${fmt(p.dStop,2)} m</span>`;
+
+  document.getElementById('fStep2').innerHTML =
+    `t_stop <span class="op">=</span> v₀ / a <span class="op">=</span> ${fmt(p.v0,2)} / ${fmt(p.a,2)} <span class="op">=</span> <span class="res">${fmt(p.tStop,2)} s</span>`;
+
+  const note = document.getElementById('fStep3Note');
+  const conc = document.getElementById('conclusionText');
+  const concBox = document.getElementById('conclusionBox');
+
+  if(p.safe){
+    document.getElementById('fStep3').innerHTML =
+      `d_stop (${fmt(p.dStop,2)} m) <span class="op">≤</span> d (${fmt(p.d,2)} m) <span class="op">→</span> <span class="res">توقف ایمن</span>`;
+    note.textContent = `چون فاصلهٔ توقف کمتر از فاصلهٔ تا مانع است، خودرو پیش از رسیدن به مانع کاملاً می‌ایستد.`;
+    concBox.className = 'conclusion safe';
+    conc.innerHTML = `<b>خودرو ایمن متوقف می‌شود.</b> فاصلهٔ توقف محاسبه‌شده ${fmt(p.dStop,2)} متر است، در حالی که فاصله تا مانع ${fmt(p.d,2)} متر می‌باشد؛ بنابراین ${fmt(p.margin,2)} متر فاصلهٔ ایمنی باقی می‌ماند و زمان توقف ${fmt(p.tStop,2)} ثانیه طول می‌کشد.`;
+  } else {
+    document.getElementById('fStep3').innerHTML =
+      `d_stop (${fmt(p.dStop,2)} m) <span class="op">></span> d (${fmt(p.d,2)} m) <span class="op">→</span> <span class="res">برخورد</span><br>` +
+      `v_impact <span class="op">=</span> √(v₀² − 2·a·d) <span class="op">=</span> <span class="res">${fmt(p.vImpact,2)} m/s</span>`;
+    note.textContent = `چون فاصلهٔ لازم برای توقف کامل بیشتر از فاصلهٔ تا مانع است، خودرو پیش از توقف به مانع برخورد می‌کند؛ سرعت لحظهٔ برخورد از رابطهٔ v² = v₀² − 2ad به‌دست می‌آید.`;
+    concBox.className = 'conclusion danger';
+    conc.innerHTML = `<b>خودرو به مانع برخورد می‌کند.</b> فاصلهٔ لازم برای توقف کامل ${fmt(p.dStop,2)} متر است، در حالی‌که فاصله تا مانع فقط ${fmt(p.d,2)} متر بوده؛ در نتیجه برخورد با سرعت ${fmt(p.vImpact,2)} متر بر ثانیه، پس از ${fmt(p.tImpact,2)} ثانیه رخ می‌دهد.`;
+  }
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  drawStars();
+  placeVehicle(LEFT_X, false);
+  const {v0raw, a, d} = readInputs();
+  const p = computePhysics(v0raw, a, d);
+  const {pxPerMeter} = sceneScale(d, p.dStop);
+  placeObstacle(LEFT_X + d*pxPerMeter);
+  updateAnalysis(p);
+  document.getElementById('rSpeed').textContent = fmt(p.v0,1);
+  document.getElementById('rDist').textContent = fmt(0,1);
+}
+init();
+</script>
+</body>
+</html>
